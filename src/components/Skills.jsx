@@ -1,58 +1,62 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-
-const skills = [
-    { category: "Languages", items: ["JavaScript", "TypeScript", "Dart", "Kotlin"] },
-    { category: "Mobile Dev", items: ["React Native", "Flutter", "Android (Kotlin)"] },
-    { category: "Frontend", items: ["React.js", "Next.js", "Redux", "Redux-Saga", "Tailwind CSS"] },
-    { category: "Backend & tools", items: ["Node.js", "Firebase", "Socket.io", "Git"] },
-];
+import { skillGroups } from "../data/skills";
+import { ReleaseMeta } from "../ui/ReleaseMeta";
 
 const Skills = () => {
-    return (
-        <section id="skills" className="py-20 relative">
-            <div className="max-w-7xl mx-auto px-6">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
-                >
-                    <h2 className="text-3xl md:text-5xl font-bold mb-4">Technical <span className="text-gradient">Expertise</span></h2>
-                    <p className="text-zinc-400 max-w-2xl mx-auto">
-                        A comprehensive toolset for building scalable, cross-platform applications.
-                    </p>
-                </motion.div>
-
-                <div className="grid md:grid-cols-3 gap-8">
-                    {skills.map((skillGroup, index) => (
-                        <motion.div
-                            key={skillGroup.category}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.1 }}
-                            className="glass p-8 rounded-2xl hover:border-primary/50 transition-colors"
-                        >
-                            <h3 className="text-xl font-bold mb-6 text-white border-b border-zinc-800 pb-2">
-                                {skillGroup.category}
-                            </h3>
-                            <div className="flex flex-wrap gap-3">
-                                {skillGroup.items.map((item) => (
-                                    <span
-                                        key={item}
-                                        className="px-3 py-1 bg-zinc-800 rounded-full text-sm text-zinc-300 border border-zinc-700 hover:border-primary hover:text-white transition-colors cursor-default"
-                                    >
-                                        {item}
-                                    </span>
-                                ))}
-                            </div>
-                        </motion.div>
-                    ))}
-                </div>
+  return (
+    <section
+      id="skills"
+      data-release-chapter="v3.0"
+      className="release-chapter section-pad border-t border-line"
+    >
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <div data-reveal>
+              <ReleaseMeta
+                version="v3.0"
+                title="Cross-Platform"
+                note="Dependencies unlocked"
+              />
             </div>
-        </section>
-    );
+            <h2 data-reveal className="mt-6 font-display text-4xl font-bold md:text-6xl">
+              Technical expertise
+            </h2>
+          </div>
+          <p
+            data-reveal
+            className="max-w-sm text-mute lg:col-span-4 lg:col-start-9 lg:pt-14"
+          >
+            A comprehensive toolset for building scalable, cross-platform
+            applications. Interactive proof mapping arrives in the next phase.
+          </p>
+        </div>
+
+        <div className="mt-16 grid gap-12 md:grid-cols-12">
+          {skillGroups.map((group, index) => {
+            const span =
+              index % 2 === 0 ? "md:col-span-7" : "md:col-span-5 md:col-start-8";
+            return (
+              <div key={group.category} data-reveal className={span}>
+                <h3 className="mb-6 border-b border-line pb-3 font-mono text-xs uppercase tracking-[0.16em] text-mute">
+                  {group.category}
+                </h3>
+                <ul className="space-y-3">
+                  {group.items.map((item) => (
+                    <li
+                      key={item}
+                      className="font-display text-lg text-paper md:text-xl"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default Skills;

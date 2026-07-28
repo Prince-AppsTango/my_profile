@@ -1,96 +1,122 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Github, Linkedin, Mail } from 'lucide-react';
-import { cn } from './ui/Button'; // reusing cn util
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X, Github, Linkedin, Mail } from "lucide-react";
+import { navLinks, site } from "../data/site";
 
 const Navbar = () => {
-    const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
-    const navLinks = [
-        { name: 'About', href: '#about' },
-        { name: 'Skills', href: '#skills' },
-        { name: 'Projects', href: '#projects' },
-        { name: 'Experience', href: '#experience' },
-        { name: 'Contact', href: '#contact' },
-    ];
+  return (
+    <nav
+      aria-label="Primary"
+      className="fixed top-0 left-0 right-0 z-50 border-b border-line/80 bg-ink/85 px-6 py-4 backdrop-blur-md"
+    >
+      <div className="mx-auto flex max-w-7xl items-center justify-between">
+        <a
+          href="#main"
+          className="font-display text-xl font-bold tracking-tight text-paper md:text-2xl"
+        >
+          {site.shortName}
+          <span className="text-volt">.dev</span>
+        </a>
 
-    return (
-        <nav className="fixed top-0 left-0 right-0 z-50 glass px-6 py-4">
-            <div className="max-w-7xl mx-auto flex items-center justify-between">
-                <motion.a
-                    href="#"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="text-2xl font-bold text-gradient"
+        <div className="hidden items-center gap-8 md:flex">
+          {navLinks.map((link) => (
+            <a
+              key={link.name}
+              href={link.href}
+              className="font-mono text-xs uppercase tracking-[0.14em] text-mute transition-colors hover:text-paper"
+            >
+              {link.name}
+            </a>
+          ))}
+          <div className="ml-2 flex gap-4">
+            <a
+              href={site.socials.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              className="text-mute transition-colors hover:text-volt"
+            >
+              <Github size={18} />
+            </a>
+            <a
+              href={site.socials.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              className="text-mute transition-colors hover:text-volt"
+            >
+              <Linkedin size={18} />
+            </a>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="text-mute transition-colors hover:text-paper md:hidden"
+          aria-expanded={isOpen}
+          aria-controls="mobile-nav"
+          aria-label={isOpen ? "Close menu" : "Open menu"}
+          onClick={() => setIsOpen((v) => !v)}
+        >
+          {isOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            id="mobile-nav"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden border-t border-line bg-ink md:hidden"
+          >
+            <div className="flex flex-col gap-4 p-6">
+              {navLinks.map((link) => (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  onClick={() => setIsOpen(false)}
+                  className="font-display text-lg text-paper"
                 >
-                    Prince<span className="text-white">.dev</span>
-                </motion.a>
-
-                {/* Desktop Menu */}
-                <div className="hidden md:flex items-center gap-8">
-                    {navLinks.map((link, i) => (
-                        <motion.a
-                            key={link.name}
-                            href={link.href}
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 * i }}
-                            className="text-sm font-medium text-zinc-400 hover:text-white transition-colors"
-                        >
-                            {link.name}
-                        </motion.a>
-                    ))}
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 0.5 }}
-                        className="flex gap-4 ml-4"
-                    >
-                        <a href="https://github.com/Prince-AppsTango" target="_blank" rel="noreferrer" className="text-zinc-400 hover:text-white transition-colors"><Github size={20} /></a>
-                        <a href="https://www.linkedin.com/in/prince-yadav-%F0%9F%92%BB-6384b7201/" target="_blank" rel="noreferrer" className="text-zinc-400 hover:text-white transition-colors"><Linkedin size={20} /></a>
-                    </motion.div>
-                </div>
-
-                {/* Mobile Toggle */}
-                <button
-                    className="md:hidden text-zinc-400 hover:text-white"
-                    onClick={() => setIsOpen(!isOpen)}
+                  {link.name}
+                </a>
+              ))}
+              <div className="mt-2 flex gap-6 border-t border-line pt-4">
+                <a
+                  href={site.socials.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="GitHub"
+                  className="text-mute hover:text-volt"
                 >
-                    {isOpen ? <X size={24} /> : <Menu size={24} />}
-                </button>
+                  <Github size={20} />
+                </a>
+                <a
+                  href={site.socials.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  className="text-mute hover:text-volt"
+                >
+                  <Linkedin size={20} />
+                </a>
+                <a
+                  href={`mailto:${site.email}`}
+                  aria-label="Email"
+                  className="text-mute hover:text-volt"
+                >
+                  <Mail size={20} />
+                </a>
+              </div>
             </div>
-
-            {/* Mobile Menu */}
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden overflow-hidden bg-zinc-900 border-t border-zinc-800"
-                    >
-                        <div className="flex flex-col p-6 gap-4">
-                            {navLinks.map((link) => (
-                                <a
-                                    key={link.name}
-                                    href={link.href}
-                                    onClick={() => setIsOpen(false)}
-                                    className="text-base font-medium text-zinc-400 hover:text-white transition-colors"
-                                >
-                                    {link.name}
-                                </a>
-                            ))}
-                            <div className="flex gap-6 mt-4 pt-4 border-t border-zinc-800">
-                                <a href="https://github.com/Prince-AppsTango" target="_blank" rel="noreferrer" className="text-zinc-400 hover:text-white"><Github size={20} /></a>
-                                <a href="https://www.linkedin.com/in/prince-yadav-%F0%9F%92%BB-6384b7201/" target="_blank" rel="noreferrer" className="text-zinc-400 hover:text-white"><Linkedin size={20} /></a>
-                                <a href="#" className="text-zinc-400 hover:text-white"><Mail size={20} /></a>
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </nav>
-    );
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
+  );
 };
 
 export default Navbar;
