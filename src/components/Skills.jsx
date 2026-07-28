@@ -15,19 +15,20 @@ const Skills = () => {
               <ReleaseMeta
                 version="v3.0"
                 title="Cross-Platform"
-                note="Dependencies unlocked"
+                note="Production apps, Firebase, APIs, architecture"
               />
             </div>
             <h2 data-reveal className="mt-6 font-display text-4xl font-bold md:text-6xl">
-              Technical expertise
+              Cross-platform stack
             </h2>
           </div>
           <p
             data-reveal
             className="max-w-sm text-mute lg:col-span-4 lg:col-start-9 lg:pt-14"
           >
-            A comprehensive toolset for building scalable, cross-platform
-            applications. Interactive proof mapping arrives in the next phase.
+            This is the chapter where isolated app work became systems thinking:
+            mobile clients, APIs, realtime flows, Firebase services, and patterns
+            that made multiple products easier to ship and maintain.
           </p>
         </div>
 

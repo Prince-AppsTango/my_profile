@@ -17,19 +17,20 @@ const Projects = () => {
               <ReleaseMeta
                 version="v4.0"
                 title="Systems"
-                note="What's New — shipped builds"
+                note="Complex products, scalable architecture, ownership"
               />
             </div>
             <h2 data-reveal className="mt-6 font-display text-4xl font-bold md:text-6xl">
-              Featured work
+              Product systems
             </h2>
           </div>
           <p
             data-reveal
             className="max-w-sm text-mute lg:col-span-4 lg:col-start-9 lg:self-end"
           >
-            An extensive collection of mobile and web applications I&apos;ve
-            engineered. Immersive case chapters arrive next — content preserved.
+            By this point the work was no longer a single app at a time. It was
+            product ecosystems, admin panels, realtime flows, operational tooling,
+            and architecture decisions that had to scale beyond one screen.
           </p>
         </div>
 
@@ -93,7 +94,7 @@ const Projects = () => {
               Earlier builds
             </h3>
             <p className="mb-8 font-mono text-[10px] uppercase tracking-[0.16em] text-mute">
-              Deprecated from spotlight · still in the monorepo
+              Earlier experiments that fed the later system design work
             </p>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

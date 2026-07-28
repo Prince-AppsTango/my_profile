@@ -11,7 +11,7 @@ const Hero = memo(function Hero() {
   return (
     <section
       id="hero"
-      data-release-chapter="v1.0"
+      data-release-chapter="v2.0"
       className="release-chapter relative flex min-h-[100svh] items-center overflow-hidden pt-24"
     >
       <div
@@ -29,9 +29,9 @@ const Hero = memo(function Hero() {
         <div className="lg:col-span-7 lg:col-start-1">
           <div data-reveal>
             <ReleaseMeta
-              version="v1.0"
+              version="v2.0"
               title="Mobile Runtime"
-              note="What's New in this release"
+              note="First Flutter and React Native apps"
             />
           </div>
 
@@ -48,7 +48,9 @@ const Hero = memo(function Hero() {
             data-reveal
             className="mt-8 max-w-md text-lg leading-relaxed text-mute md:text-xl"
           >
-            {site.tagline}
+            Early career momentum came from mobile: first Flutter and React Native
+            apps, first production users, and the first real lessons in shipping
+            software that had to work outside a tutorial.
           </p>
 
           <div data-reveal className="mt-10 flex flex-wrap gap-4">
@@ -74,20 +76,20 @@ const Hero = memo(function Hero() {
             Build artifact
           </p>
           <p className="mt-4 font-mono text-xs leading-relaxed text-paper">
-            {site.role}
+            Junior developer shipping the first mobile builds in production.
           </p>
           <ul className="mt-8 space-y-3 font-mono text-[10px] uppercase tracking-[0.16em] text-mute">
             <li className="flex justify-between gap-4 border-b border-line pb-3">
               <span>Channel</span>
-              <span className="text-volt">Stable</span>
+              <span className="text-volt">Early access</span>
             </li>
             <li className="flex justify-between gap-4 border-b border-line pb-3">
               <span>Platforms</span>
-              <span className="text-paper">Mobile · Web</span>
+              <span className="text-paper">Flutter · React Native</span>
             </li>
             <li className="flex justify-between gap-4">
               <span>Status</span>
-              <span className="text-paper">Shipping</span>
+              <span className="text-paper">First apps live</span>
             </li>
           </ul>
         </aside>

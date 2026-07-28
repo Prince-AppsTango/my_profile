@@ -12,23 +12,24 @@ export function VNextBridge() {
           <div data-reveal>
             <ReleaseMeta
               version="vNext"
-              title="Shipping"
-              note="Unreleased — currently building"
+              title="In Development"
+              note="AI, Kotlin Multiplatform, backend systems"
             />
           </div>
           <h2
             data-reveal
             className="mt-6 font-display text-4xl font-bold tracking-tight text-paper md:text-6xl"
           >
-            Shipping
+            In Development
           </h2>
         </div>
         <p
           data-reveal
           className="max-w-md text-mute lg:col-span-5 lg:col-start-8 lg:pt-20"
         >
-          Currently building the future — full chapter arrives in the next
-          release phase.
+          The next chapter is already forming around AI-assisted products, Kotlin
+          Multiplatform exploration, and deeper backend systems work that extends
+          beyond client apps.
         </p>
       </div>
     </section>

@@ -15,18 +15,20 @@ const Experience = () => {
               <ReleaseMeta
                 version="v5.0"
                 title="Senior Release"
-                note="Major version — maturity unlocked"
+                note="Leadership, mentoring, product ownership"
               />
             </div>
             <h2 data-reveal className="mt-6 font-display text-4xl font-bold md:text-6xl">
-              Work experience
+              Senior chapter
             </h2>
           </div>
           <p
             data-reveal
             className="max-w-sm font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-mute lg:col-span-4 lg:col-start-9 lg:pt-16"
           >
-            Breaking change from junior runtime → senior architecture ownership
+            The engineer is no longer measured only by features shipped, but by
+            how teams move faster, products stay reliable, and ownership extends
+            from code to direction.
           </p>
         </div>
 
@@ -68,7 +70,7 @@ const Experience = () => {
           <h3 className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-mute">
             Prior versions
           </h3>
-          <p className="mb-8 font-display text-3xl font-bold">Education</p>
+          <p className="mb-8 font-display text-3xl font-bold">Foundational builds</p>
           <ul className="space-y-8">
             {education.map((edu) => (
               <li key={edu.id} className="border-t border-line pt-6">

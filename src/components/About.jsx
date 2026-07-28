@@ -6,7 +6,7 @@ const About = () => {
   return (
     <section
       id="about"
-      data-release-chapter="v2.0"
+      data-release-chapter="v1.0"
       className="release-chapter section-pad border-t border-line"
     >
       <div className="mx-auto max-w-7xl px-6">
@@ -14,9 +14,9 @@ const About = () => {
           <div className="lg:col-span-5">
             <div data-reveal>
               <ReleaseMeta
-                version="v2.0"
+                version="v1.0"
                 title="First Commit"
-                note="Initial release notes"
+                note="Learning programming, foundations, curiosity"
               />
             </div>
             <h2
@@ -31,11 +31,12 @@ const About = () => {
               data-reveal
               className="font-mono text-[10px] uppercase tracking-[0.18em] text-mute"
             >
-              Changelog
+              Origin log
             </p>
             <p data-reveal className="mt-4 max-w-md text-mute">
-              The first release introduces the engineer — origin, craft, and the
-              platforms that define the runtime.
+              Before the products, frameworks, and architecture, there was a
+              long stretch of learning how software works and why building it felt
+              worth pursuing.
             </p>
           </div>
         </div>

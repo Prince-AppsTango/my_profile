@@ -4,7 +4,7 @@ export const site = {
   handle: "Prince.dev",
   role: "Senior App & Frontend Developer",
   tagline:
-    "Transforming complex requirements into seamless digital experiences. Specializing in high-performance React Native, Flutter, and Modern Web Applications.",
+    "An engineer who started with curiosity, grew through mobile products, and now ships cross-platform systems with ownership.",
   location: "Titagarh, India",
   email: "princekumary271@gmail.com",
   phone: "+91 9330955959",

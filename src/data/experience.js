@@ -5,27 +5,27 @@ export const experiences = [
     company: "Ogma It Conceptions Pvt Ltd",
     period: "01/2022 - Present",
     description:
-      "Started as a Junior Developer and rapidly progressed to a Senior role due to consistent high performance. Leading the development of complex cross-platform mobile apps (React Native/Flutter) and modern web frontends. Mentoring junior developers and architecting scalable solutions.",
+      "Joined as a junior developer, grew through production mobile delivery, and now lead cross-platform app and frontend work with architectural ownership. The arc has been steady: build, ship, learn, own, and help others ship better.",
     journey: [
       {
         id: "join",
         label: "Joined",
-        detail: "Started as Junior Developer building production mobile & web features.",
+        detail: "Started by contributing production mobile and web features with close guidance.",
       },
       {
         id: "ownership",
         label: "Ownership",
-        detail: "Took end-to-end ownership of complex cross-platform product surfaces.",
+        detail: "Became responsible for complete product surfaces across app and frontend flows.",
       },
       {
         id: "mentorship",
         label: "Mentorship",
-        detail: "Mentoring junior developers and raising delivery quality across the team.",
+        detail: "Started mentoring juniors, reviewing work, and improving team delivery quality.",
       },
       {
         id: "architecture",
         label: "Architecture",
-        detail: "Architecting scalable React Native, Flutter, and modern web solutions.",
+        detail: "Now shape architecture for React Native, Flutter, web, and the systems behind them.",
       },
     ],
   },
