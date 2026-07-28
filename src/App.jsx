@@ -37,8 +37,8 @@ function App() {
 
             <main id="main" className="release-main relative z-10 pb-16 md:pb-0">
               {/* Phase 1 bridge — narrative order; chapters remapped in Phase 2 */}
-              <About />
               <Hero />
+              <About />
               <Skills />
               <Projects />
               <Experience />

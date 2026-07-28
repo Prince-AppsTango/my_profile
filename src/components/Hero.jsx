@@ -1,16 +1,17 @@
+import { memo } from "react";
 import Button from "./ui/Button";
 import { ArrowRight, Download } from "lucide-react";
 import { site } from "../data/site";
 import { ReleaseMeta } from "../ui/ReleaseMeta";
-import { useRelease } from "../hooks/useRelease";
+import { useReleaseActions } from "../hooks/useRelease";
 
-const Hero = () => {
-  const { navigateToVersion } = useRelease();
+const Hero = memo(function Hero() {
+  const { navigateToVersion } = useReleaseActions();
 
   return (
     <section
       id="hero"
-      data-release-chapter="v2.0"
+      data-release-chapter="v1.0"
       className="release-chapter relative flex min-h-[100svh] items-center overflow-hidden pt-24"
     >
       <div
@@ -28,7 +29,7 @@ const Hero = () => {
         <div className="lg:col-span-7 lg:col-start-1">
           <div data-reveal>
             <ReleaseMeta
-              version="v2.0"
+              version="v1.0"
               title="Mobile Runtime"
               note="What's New in this release"
             />
@@ -93,6 +94,6 @@ const Hero = () => {
       </div>
     </section>
   );
-};
+});
 
 export default Hero;

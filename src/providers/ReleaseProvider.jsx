@@ -1,24 +1,37 @@
 import {
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
+  useEffect,
 } from "react";
 import { scrollableVersions, versions } from "../data/versions";
 import { scrollToElement } from "../lib/scroll";
-import { ReleaseContext } from "./releaseContext";
+import {
+  ReleaseActionsContext,
+  ReleaseSessionContext,
+  ReleaseChapterContext,
+  ReleaseContext,
+} from "./releaseContext";
+import { resetChapterProgress } from "../experience/chapterProgressStore";
 
 function unlockThroughId(versionId, prev) {
-  const next = new Set(prev);
   const order = scrollableVersions.map((v) => v.id);
   const idx = order.indexOf(versionId);
   if (idx < 0) {
+    if (prev.has(versionId)) return prev;
+    const next = new Set(prev);
     next.add(versionId);
     return next;
   }
-  for (let i = 0; i <= idx; i += 1) next.add(order[i]);
-  return next;
+  for (let i = 0; i <= idx; i += 1) {
+    if (!prev.has(order[i])) {
+      const next = new Set(prev);
+      for (let j = 0; j <= idx; j += 1) next.add(order[j]);
+      return next;
+    }
+  }
+  return prev;
 }
 
 export function ReleaseProvider({ children }) {
@@ -28,8 +41,8 @@ export function ReleaseProvider({ children }) {
   const [bootComplete, setBootComplete] = useState(false);
   const [bootKey, setBootKey] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [chapterProgress, setChapterProgress] = useState(0);
   const experienceApiRef = useRef(null);
+  const activeRef = useRef(null);
 
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
@@ -43,15 +56,16 @@ export function ReleaseProvider({ children }) {
     setRailActive(true);
   }, []);
 
-  const updateChapterProgress = useCallback((progress) => {
-    setChapterProgress(Math.max(0, Math.min(1, progress)));
-  }, []);
+  const updateChapterProgress = useCallback(() => {}, []);
 
-  const enterChapter = useCallback(async (versionId) => {
+  const enterChapter = useCallback((versionId) => {
     const version = versions.find((v) => v.id === versionId);
     if (!version) return { installed: false };
 
-    setActiveVersionId(versionId);
+    if (activeRef.current !== versionId) {
+      activeRef.current = versionId;
+      setActiveVersionId(versionId);
+    }
     setUnlockedVersions((prev) => unlockThroughId(versionId, prev));
     return { installed: false };
   }, []);
@@ -64,27 +78,26 @@ export function ReleaseProvider({ children }) {
     setPaletteOpen(false);
     setRailActive(false);
     setBootComplete(false);
+    activeRef.current = null;
     setActiveVersionId(null);
     setUnlockedVersions(new Set());
-    setChapterProgress(0);
+    resetChapterProgress();
     experienceApiRef.current?.destroy?.();
     experienceApiRef.current = null;
     setBootKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
-  /**
-   * Always navigates — never a dead click.
-   * 1) Update rail state immediately
-   * 2) Unlock + reveal via experience API (or DOM fallback)
-   * 3) Scroll with Lenis immediately
-   */
   const navigateToVersion = useCallback((versionId) => {
     const version = versions.find((v) => v.id === versionId);
     if (!version?.sectionId) return;
 
     setPaletteOpen(false);
-    setActiveVersionId(versionId);
+
+    if (activeRef.current !== versionId) {
+      activeRef.current = versionId;
+      setActiveVersionId(versionId);
+    }
     setUnlockedVersions((prev) => unlockThroughId(versionId, prev));
 
     const api = experienceApiRef.current;
@@ -93,9 +106,8 @@ export function ReleaseProvider({ children }) {
       return;
     }
 
-    // Fallback if experience layer not ready yet
     const el = document.getElementById(version.sectionId);
-    if (el) scrollToElement(el, { offset: -80, duration: 0.9 });
+    if (el) scrollToElement(el, { offset: -80, duration: 0.85 });
   }, []);
 
   const scrollToHref = useCallback(
@@ -162,51 +174,29 @@ export function ReleaseProvider({ children }) {
     }
   }, [activeVersionId]);
 
-  useEffect(() => {
-    delete document.body.dataset.installing;
-  }, []);
-
-  const value = useMemo(
+  const actions = useMemo(
     () => ({
-      activeVersionId,
-      unlockedVersions,
-      installFlash: null,
-      installing: false,
-      railActive,
-      installGeneration: 0,
-      chapterProgress,
-      completeInstall: () => {},
       activateRail,
       updateChapterProgress,
       enterChapter,
       registerExperienceApi,
       navigateToVersion,
-      bootComplete,
-      bootKey,
       completeBoot,
       replayBoot,
-      paletteOpen,
       openPalette,
       closePalette,
       togglePalette,
       scrollToHref,
-      scrollableVersions,
+      completeInstall: () => {},
     }),
     [
-      activeVersionId,
-      unlockedVersions,
-      railActive,
-      chapterProgress,
       activateRail,
       updateChapterProgress,
       enterChapter,
       registerExperienceApi,
       navigateToVersion,
-      bootComplete,
-      bootKey,
       completeBoot,
       replayBoot,
-      paletteOpen,
       openPalette,
       closePalette,
       togglePalette,
@@ -214,7 +204,48 @@ export function ReleaseProvider({ children }) {
     ],
   );
 
+  const session = useMemo(
+    () => ({
+      railActive,
+      bootComplete,
+      bootKey,
+      paletteOpen,
+      installing: false,
+      installFlash: null,
+      installGeneration: 0,
+    }),
+    [railActive, bootComplete, bootKey, paletteOpen],
+  );
+
+  const chapter = useMemo(
+    () => ({
+      activeVersionId,
+      unlockedVersions,
+      chapterProgress: 0,
+      scrollableVersions,
+    }),
+    [activeVersionId, unlockedVersions],
+  );
+
+  // Legacy combined value for callers still using useRelease()
+  const legacy = useMemo(
+    () => ({
+      ...actions,
+      ...session,
+      ...chapter,
+    }),
+    [actions, session, chapter],
+  );
+
   return (
-    <ReleaseContext.Provider value={value}>{children}</ReleaseContext.Provider>
+    <ReleaseActionsContext.Provider value={actions}>
+      <ReleaseSessionContext.Provider value={session}>
+        <ReleaseChapterContext.Provider value={chapter}>
+          <ReleaseContext.Provider value={legacy}>
+            {children}
+          </ReleaseContext.Provider>
+        </ReleaseChapterContext.Provider>
+      </ReleaseSessionContext.Provider>
+    </ReleaseActionsContext.Provider>
   );
 }

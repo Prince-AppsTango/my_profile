@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { EDGES, NODES } from "./topologyStatic";
 
@@ -35,7 +35,7 @@ const LABEL_PRIORITY = new Set([
  * Step 1 — full-screen canvas behind the site (unchanged).
  * Step 2 — static hand-designed engineering topology. No animation.
  */
-export function SystemBlueprint() {
+export const SystemBlueprint = memo(function SystemBlueprint() {
   const canvasRef = useRef(null);
   const reduced = useReducedMotion();
 
@@ -180,4 +180,4 @@ export function SystemBlueprint() {
       <canvas ref={canvasRef} className="h-full w-full" />
     </div>
   );
-}
+});

@@ -1,6 +1,21 @@
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { scrollableVersions } from "../data/versions";
-import { useRelease } from "../hooks/useRelease";
+import {
+  useReleaseActions,
+  useReleaseChapter,
+  useReleaseSession,
+} from "../hooks/useRelease";
+import {
+  getChapterProgress,
+  subscribeChapterProgress,
+} from "../experience/chapterProgressStore";
 import { cn } from "../lib/cn";
 
 function statusFor(version, { isActive, isUnlocked }) {
@@ -9,18 +24,172 @@ function statusFor(version, { isActive, isUnlocked }) {
   return { label: "Available", tone: "mute" };
 }
 
+function ProgressBar({ versionId, isActive, isUnlocked }) {
+  const barRef = useRef(null);
+
+  useEffect(() => {
+    if (!isActive) {
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${isUnlocked ? 1 : 0})`;
+      }
+      return undefined;
+    }
+
+    const apply = (id, progress) => {
+      if (!barRef.current) return;
+      if (id && id !== versionId) return;
+      barRef.current.style.transform = `scaleX(${progress})`;
+    };
+
+    const snap = getChapterProgress();
+    apply(snap.id || versionId, snap.id === versionId ? snap.progress : 0);
+
+    return subscribeChapterProgress(apply);
+  }, [isActive, isUnlocked, versionId]);
+
+  return (
+    <div className="mt-2.5 h-px w-full overflow-hidden bg-line/80">
+      <div
+        ref={barRef}
+        className="h-px origin-left bg-volt will-change-transform"
+        style={{
+          transform: `scaleX(${isActive ? 0 : isUnlocked ? 1 : 0})`,
+          transformOrigin: "left center",
+        }}
+      />
+    </div>
+  );
+}
+
+const VersionRailItem = memo(function VersionRailItem({
+  version,
+  isActive,
+  isUnlocked,
+  wasActive,
+  onNavigate,
+}) {
+  const status = statusFor(version, { isActive, isUnlocked });
+  const shouldTransition = isActive || wasActive;
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => onNavigate(version.id)}
+        aria-current={isActive ? "true" : undefined}
+        className={cn(
+          "w-full rounded-sm border border-transparent px-2 py-2.5 text-left",
+          shouldTransition && "transition-colors duration-200",
+          isActive && "border-line bg-surface/60",
+          !isActive && "hover:border-line/50 hover:bg-surface/30",
+          !isUnlocked && !isActive && "opacity-75",
+        )}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={cn(
+              "font-mono text-[10px] uppercase tracking-[0.14em]",
+              isActive ? "text-volt" : "text-mute",
+            )}
+          >
+            {version.label}
+          </span>
+          <span
+            className={cn(
+              "font-mono text-[8px] uppercase tracking-[0.14em]",
+              status.tone === "volt" ? "text-volt" : "text-mute",
+            )}
+          >
+            {status.label}
+          </span>
+        </div>
+        <p
+          className={cn(
+            "mt-1 font-display text-[13px] leading-tight tracking-tight",
+            isActive ? "text-paper" : "text-paper/70",
+          )}
+        >
+          {version.title}
+        </p>
+        <p className="mt-1 line-clamp-2 font-mono text-[9px] leading-relaxed tracking-wide text-mute">
+          {version.description}
+        </p>
+        <ProgressBar
+          versionId={version.id}
+          isActive={isActive}
+          isUnlocked={isUnlocked}
+        />
+      </button>
+    </li>
+  );
+});
+
+const MobileRailItem = memo(function MobileRailItem({
+  version,
+  isActive,
+  isUnlocked,
+  onNavigate,
+}) {
+  return (
+    <li className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => onNavigate(version.id)}
+        aria-current={isActive ? "true" : undefined}
+        className={cn(
+          "relative block px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em]",
+          isActive && "text-volt",
+          isUnlocked && !isActive && "text-paper/70",
+          !isUnlocked && !isActive && "text-mute/55",
+        )}
+      >
+        {version.label}
+        {isActive ? (
+          <span className="absolute inset-x-3 -bottom-0.5 h-px bg-volt" />
+        ) : null}
+      </button>
+    </li>
+  );
+});
+
+function ChapterPercent() {
+  const pct = useSyncExternalStore(
+    subscribeChapterProgress,
+    () => Math.round(getChapterProgress().progress * 100),
+    () => 0,
+  );
+
+  return (
+    <p className="mt-3 font-mono text-[8px] uppercase tracking-[0.14em] text-mute">
+      {pct}% of chapter
+    </p>
+  );
+}
+
 /**
  * Version Rail — every entry is a live button. No dead links.
+ * Only prev + newly active cards re-render on chapter change.
+ * Progress is DOM-driven (no React state per scroll pixel).
  */
-export function VersionRail() {
-  const {
-    activeVersionId,
-    unlockedVersions,
-    navigateToVersion,
-    bootComplete,
-    railActive,
-    chapterProgress,
-  } = useRelease();
+export const VersionRail = memo(function VersionRail() {
+  const { activeVersionId, unlockedVersions } = useReleaseChapter();
+  const { navigateToVersion } = useReleaseActions();
+  const { bootComplete, railActive } = useReleaseSession();
+  const prevActiveRef = useRef(null);
+  const [prevActiveId, setPrevActiveId] = useState(null);
+
+  useEffect(() => {
+    const prev = prevActiveRef.current;
+    if (prev !== activeVersionId) {
+      setPrevActiveId(prev);
+      prevActiveRef.current = activeVersionId;
+    }
+  }, [activeVersionId]);
+
+  const onNavigate = useCallback(
+    (id) => navigateToVersion(id),
+    [navigateToVersion],
+  );
 
   const active = scrollableVersions.find((v) => v.id === activeVersionId);
 
@@ -32,12 +201,7 @@ export function VersionRail() {
         aria-label="Release versions"
         className="release-chrome fixed top-0 bottom-0 left-0 z-[60] hidden w-[13.5rem] pt-[4.25rem] md:block"
       >
-        <motion.div
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="flex h-full flex-col border-r border-line/80 bg-ink/55 px-3 py-5 backdrop-blur-[2px]"
-        >
+        <div className="flex h-full flex-col border-r border-line/80 bg-ink/55 px-3 py-5 backdrop-blur-[2px]">
           <div className="mb-5 shrink-0 px-1">
             <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-mute">
               Release index
@@ -51,69 +215,17 @@ export function VersionRail() {
             {scrollableVersions.map((version) => {
               const isActive = activeVersionId === version.id;
               const isUnlocked = unlockedVersions.has(version.id);
-              const progress = isActive
-                ? chapterProgress
-                : isUnlocked
-                  ? 1
-                  : 0;
-              const status = statusFor(version, { isActive, isUnlocked });
-
+              const wasActive = prevActiveId === version.id;
+              // Skip re-render path for static cards via memo props
               return (
-                <li key={version.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigateToVersion(version.id)}
-                    aria-current={isActive ? "true" : undefined}
-                    className={cn(
-                      "w-full rounded-sm border border-transparent px-2 py-2.5 text-left transition-colors duration-200",
-                      isActive && "border-line bg-surface/60",
-                      !isActive && "hover:border-line/50 hover:bg-surface/30",
-                      !isUnlocked && !isActive && "opacity-75",
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={cn(
-                          "font-mono text-[10px] uppercase tracking-[0.14em]",
-                          isActive ? "text-volt" : "text-mute",
-                        )}
-                      >
-                        {version.label}
-                      </span>
-                      <span
-                        className={cn(
-                          "font-mono text-[8px] uppercase tracking-[0.14em]",
-                          status.tone === "volt" ? "text-volt" : "text-mute",
-                        )}
-                      >
-                        {status.label}
-                      </span>
-                    </div>
-                    <p
-                      className={cn(
-                        "mt-1 font-display text-[13px] leading-tight tracking-tight",
-                        isActive ? "text-paper" : "text-paper/70",
-                      )}
-                    >
-                      {version.title}
-                    </p>
-                    <p className="mt-1 line-clamp-2 font-mono text-[9px] leading-relaxed tracking-wide text-mute">
-                      {version.description}
-                    </p>
-                    <div className="mt-2.5 h-px w-full overflow-hidden bg-line/80">
-                      <motion.div
-                        className="h-px origin-left bg-volt"
-                        initial={false}
-                        animate={{ scaleX: progress }}
-                        transition={{
-                          duration: 0.3,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                        style={{ transformOrigin: "left center" }}
-                      />
-                    </div>
-                  </button>
-                </li>
+                <VersionRailItem
+                  key={version.id}
+                  version={version}
+                  isActive={isActive}
+                  isUnlocked={isUnlocked}
+                  wasActive={wasActive}
+                  onNavigate={onNavigate}
+                />
               );
             })}
           </ul>
@@ -138,21 +250,9 @@ export function VersionRail() {
                 </span>
               </li>
             </ul>
-            <AnimatePresence mode="wait">
-              {active ? (
-                <motion.p
-                  key={active.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="mt-3 font-mono text-[8px] uppercase tracking-[0.14em] text-mute"
-                >
-                  {Math.round(chapterProgress * 100)}% of chapter
-                </motion.p>
-              ) : null}
-            </AnimatePresence>
+            {active ? <ChapterPercent /> : null}
           </div>
-        </motion.div>
+        </div>
       </nav>
 
       <nav
@@ -160,32 +260,17 @@ export function VersionRail() {
         className="release-chrome fixed bottom-0 left-0 right-0 z-[60] border-t border-line bg-ink/95 md:hidden"
       >
         <ul className="flex gap-1 overflow-x-auto px-3 py-3 [scrollbar-width:none]">
-          {scrollableVersions.map((version) => {
-            const isActive = activeVersionId === version.id;
-            const isUnlocked = unlockedVersions.has(version.id);
-            return (
-              <li key={version.id} className="relative shrink-0">
-                <button
-                  type="button"
-                  onClick={() => navigateToVersion(version.id)}
-                  aria-current={isActive ? "true" : undefined}
-                  className={cn(
-                    "relative block px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em]",
-                    isActive && "text-volt",
-                    isUnlocked && !isActive && "text-paper/70",
-                    !isUnlocked && !isActive && "text-mute/55",
-                  )}
-                >
-                  {version.label}
-                  {isActive ? (
-                    <span className="absolute inset-x-3 -bottom-0.5 h-px bg-volt" />
-                  ) : null}
-                </button>
-              </li>
-            );
-          })}
+          {scrollableVersions.map((version) => (
+            <MobileRailItem
+              key={version.id}
+              version={version}
+              isActive={activeVersionId === version.id}
+              isUnlocked={unlockedVersions.has(version.id)}
+              onNavigate={onNavigate}
+            />
+          ))}
         </ul>
       </nav>
     </>
   );
-}
+});

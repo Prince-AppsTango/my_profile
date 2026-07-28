@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 
 /** Full-document release completion — Design Bible ProgressRelease. */
-export function ProgressRelease() {
+export const ProgressRelease = memo(function ProgressRelease() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 120,
@@ -16,4 +17,4 @@ export function ProgressRelease() {
       style={{ scaleX }}
     />
   );
-}
+});

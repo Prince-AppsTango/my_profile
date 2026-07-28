@@ -1,25 +1,39 @@
 import { Github, Linkedin, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { site } from "../data/site";
 import { scrollableVersions } from "../data/versions";
-import { useRelease } from "../hooks/useRelease";
+import {
+  useReleaseActions,
+  useReleaseChapter,
+  useReleaseSession,
+} from "../hooks/useRelease";
 import { Wordmark } from "./Wordmark";
+
+const ActiveReleaseLabel = memo(function ActiveReleaseLabel() {
+  const { activeVersionId } = useReleaseChapter();
+  const { railActive } = useReleaseSession();
+  const active = scrollableVersions.find((v) => v.id === activeVersionId);
+
+  if (!railActive || !active) return null;
+
+  return (
+    <p className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-mute lg:block">
+      <span className="text-volt">{active.label}</span>
+      <span className="mx-2 text-line">/</span>
+      {active.title}
+    </p>
+  );
+});
 
 /**
  * Release chrome header — replaces legacy Navbar language.
  * Version navigation lives in VersionRail; this holds wordmark + socials.
  */
-export function ReleaseHeader() {
-  const {
-    bootComplete,
-    railActive,
-    scrollToHref,
-    openPalette,
-    activeVersionId,
-  } = useRelease();
+export const ReleaseHeader = memo(function ReleaseHeader() {
+  const { bootComplete } = useReleaseSession();
+  const { scrollToHref, openPalette } = useReleaseActions();
   const [open, setOpen] = useState(false);
-  const active = scrollableVersions.find((v) => v.id === activeVersionId);
 
   if (!bootComplete) return null;
 
@@ -28,13 +42,7 @@ export function ReleaseHeader() {
       <div className="mx-auto flex max-w-7xl items-center justify-between">
         <div className="flex items-center gap-6">
           <Wordmark />
-          {railActive && active ? (
-            <p className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-mute lg:block">
-              <span className="text-volt">{active.label}</span>
-              <span className="mx-2 text-line">/</span>
-              {active.title}
-            </p>
-          ) : null}
+          <ActiveReleaseLabel />
         </div>
 
         <div className="hidden items-center gap-5 md:flex">
@@ -138,4 +146,4 @@ export function ReleaseHeader() {
       </AnimatePresence>
     </header>
   );
-}
+});

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { shortcuts } from "../data/shortcuts";
-import { useRelease } from "../hooks/useRelease";
+import {
+  useReleaseActions,
+  useReleaseSession,
+} from "../hooks/useRelease";
 
 function PalettePanel({ onClose, scrollToHref, replayBoot }) {
   const [query, setQuery] = useState("");
@@ -125,7 +128,8 @@ function PalettePanel({ onClose, scrollToHref, replayBoot }) {
 }
 
 export function ReleasePalette() {
-  const { paletteOpen, closePalette, scrollToHref, replayBoot } = useRelease();
+  const { paletteOpen } = useReleaseSession();
+  const { closePalette, scrollToHref, replayBoot } = useReleaseActions();
 
   return (
     <AnimatePresence>

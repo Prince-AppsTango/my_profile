@@ -1,9 +1,10 @@
+import { memo } from "react";
 import { site } from "../data/site";
-import { useRelease } from "../hooks/useRelease";
+import { useReleaseActions } from "../hooks/useRelease";
 import { cn } from "../lib/cn";
 
-export function Wordmark({ className }) {
-  const { openPalette } = useRelease();
+export const Wordmark = memo(function Wordmark({ className }) {
+  const { openPalette } = useReleaseActions();
 
   return (
     <div className={cn("flex flex-col gap-0.5", className)}>
@@ -29,4 +30,4 @@ export function Wordmark({ className }) {
       </p>
     </div>
   );
-}
+});

@@ -18,17 +18,17 @@ export const shortcuts = [
   },
   {
     id: "v1.0",
-    label: "v1.0 — First Commit",
-    keys: [],
-    group: "Versions",
-    href: "#about",
-  },
-  {
-    id: "v2.0",
-    label: "v2.0 — Mobile Runtime",
+    label: "v1.0 — Mobile Runtime",
     keys: [],
     group: "Versions",
     href: "#hero",
+  },
+  {
+    id: "v2.0",
+    label: "v2.0 — First Commit",
+    keys: [],
+    group: "Versions",
+    href: "#about",
   },
   {
     id: "v3.0",

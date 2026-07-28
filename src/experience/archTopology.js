@@ -31,16 +31,14 @@ export function versionRank(id) {
 
 /** Hand-placed modules (normalized 0–1). Stable architecture trees. */
 export const ARCH_NODES = [
-  // —— v1.0 · origin spine ——
+  // —— v1.0 · mobile runtime ——
   { id: "client", label: "CLIENT", cluster: "client", x: 0.28, y: 0.14, since: "v1.0" },
   { id: "api", label: "API", cluster: "api", x: 0.5, y: 0.16, since: "v1.0" },
   { id: "auth", label: "AUTH", cluster: "auth", x: 0.38, y: 0.3, since: "v1.0" },
   { id: "products", label: "PRODUCTS", cluster: "api", x: 0.62, y: 0.3, since: "v1.0" },
-
-  // —— v2.0 · mobile runtime ——
-  { id: "flutter", label: "FLUTTER", cluster: "flutter", x: 0.16, y: 0.3, since: "v2.0" },
-  { id: "rn", label: "RN", cluster: "mobile", x: 0.16, y: 0.44, since: "v2.0" },
-  { id: "sync", label: "SYNC", cluster: "sync", x: 0.5, y: 0.7, since: "v2.0" },
+  { id: "flutter", label: "FLUTTER", cluster: "flutter", x: 0.16, y: 0.3, since: "v1.0" },
+  { id: "rn", label: "RN", cluster: "mobile", x: 0.16, y: 0.44, since: "v1.0" },
+  { id: "sync", label: "SYNC", cluster: "sync", x: 0.5, y: 0.7, since: "v1.0" },
 
   // —— v3.0 · layered deps ——
   { id: "bloc", label: "BLOC", cluster: "flutter", x: 0.08, y: 0.42, since: "v3.0" },
@@ -68,18 +66,16 @@ export const ARCH_NODES = [
 
 /** Architecturally valid dependencies only */
 export const ARCH_EDGES = [
-  // v1 — API fans to AUTH + PRODUCTS
+  // v1 — API + mobile runtime
   { from: "client", to: "api", since: "v1.0", route: "elbow" },
   { from: "api", to: "auth", since: "v1.0", route: "elbow" },
   { from: "api", to: "products", since: "v1.0", route: "elbow" },
   { from: "client", to: "auth", since: "v1.0", route: "line" },
-
-  // v2 — clients talk to API + SYNC
-  { from: "flutter", to: "api", since: "v2.0", route: "elbow" },
-  { from: "rn", to: "api", since: "v2.0", route: "elbow" },
-  { from: "flutter", to: "sync", since: "v2.0", route: "line" },
-  { from: "rn", to: "sync", since: "v2.0", route: "line" },
-  { from: "api", to: "sync", since: "v2.0", route: "line" },
+  { from: "flutter", to: "api", since: "v1.0", route: "elbow" },
+  { from: "rn", to: "api", since: "v1.0", route: "elbow" },
+  { from: "flutter", to: "sync", since: "v1.0", route: "line" },
+  { from: "rn", to: "sync", since: "v1.0", route: "line" },
+  { from: "api", to: "sync", since: "v1.0", route: "line" },
 
   // v3 — AUTH→REPO, PRODUCTS→CACHE, BLOC→FLUTTER→REPO
   { from: "auth", to: "repo", since: "v3.0", route: "elbow" },
@@ -273,8 +269,8 @@ export function flowsForVersion(versionId) {
 }
 
 export const blueprintProfiles = {
-  "v1.0": { density: 0.35, layers: 3, crossLinks: 0.15, dash: false, label: "commit-graph" },
-  "v2.0": { density: 0.45, layers: 4, crossLinks: 0.25, dash: false, label: "runtime-graph" },
+  "v1.0": { density: 0.45, layers: 4, crossLinks: 0.25, dash: false, label: "runtime-graph" },
+  "v2.0": { density: 0.35, layers: 3, crossLinks: 0.15, dash: false, label: "commit-graph" },
   "v3.0": { density: 0.55, layers: 4, crossLinks: 0.45, dash: false, label: "dependency-graph" },
   "v4.0": { density: 0.65, layers: 5, crossLinks: 0.55, dash: false, label: "system-map" },
   "v5.0": { density: 0.7, layers: 5, crossLinks: 0.4, dash: false, label: "architecture" },

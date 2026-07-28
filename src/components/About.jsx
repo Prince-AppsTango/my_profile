@@ -6,7 +6,7 @@ const About = () => {
   return (
     <section
       id="about"
-      data-release-chapter="v1.0"
+      data-release-chapter="v2.0"
       className="release-chapter section-pad border-t border-line"
     >
       <div className="mx-auto max-w-7xl px-6">
@@ -14,7 +14,7 @@ const About = () => {
           <div className="lg:col-span-5">
             <div data-reveal>
               <ReleaseMeta
-                version="v1.0"
+                version="v2.0"
                 title="First Commit"
                 note="Initial release notes"
               />

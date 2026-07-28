@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { site } from "../data/site";
-import { useRelease } from "../hooks/useRelease";
+import {
+  useReleaseActions,
+  useReleaseSession,
+} from "../hooks/useRelease";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
 const BOOT_STEPS = [
@@ -251,7 +254,8 @@ function BootSequenceRun({ bootKey, onComplete, reduced }) {
 }
 
 export function BootSequence() {
-  const { bootKey, completeBoot } = useRelease();
+  const { bootKey } = useReleaseSession();
+  const { completeBoot } = useReleaseActions();
   const reduced = useReducedMotion();
 
   return (
